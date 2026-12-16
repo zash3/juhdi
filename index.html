@@ -294,7 +294,38 @@ function idbPut(id,data){return new Promise(function(res){if(!IDB)return res(fal
 function idbDel(id){try{if(IDB)IDB.transaction("photos","readwrite").objectStore("photos").delete(id);}catch(e){}}
 function phFallbackSave(){try{localStorage.setItem(PHKEY,JSON.stringify(PH));return true;}catch(e){return false;}}
 
-function loadState(){try{var r=localStorage.getItem(KEY);if(!r)return;var o=JSON.parse(r);
+/* استيراد بيانات النسخة الأولى من المنصة (مفتاح jahdi) مرة واحدة */
+function importLegacy(){
+ try{
+  var raw=localStorage.getItem("jahdi");if(!raw)return false;
+  var db=JSON.parse(raw);if(!db||typeof db!=="object")return false;
+  var found=false;
+  for(var k in db){
+   var parts=String(k).split("|"),nm=parts[0]||"",tm=(parts[1]||"").replace(/^\s*الفصل\s*/,"").trim();
+   var src=db[k]||{},tgt={};
+   for(var i in src){
+    var r=src[i];if(!r)continue;
+    var ph=[];
+    (r.ph||[]).forEach(function(x){
+     if(!x)return;
+     if(typeof x==="string"){ph.push({id:x,c:""});return;}
+     if(x.s){var id=uid();PH[id]=x.s;ph.push({id:id,c:x.c||""});}
+     else if(x.id)ph.push({id:x.id,c:x.c||""});});
+    tgt[i]={inds:r.inds||[],goals:r.goals||"",ex:r.ex||"",imp:r.imp||"",
+            evs:r.evs||[],evo:r.evo||"",rate:+r.rate||0,ph:ph};
+   }
+   if(Object.keys(tgt).length){S.data[nm+"|"+tm]=tgt;found=true;}
+  }
+  var pf={};try{pf=JSON.parse(localStorage.getItem("jahdi_pref")||"{}");}catch(e){}
+  if(pf.t!==undefined&&pf.t!=="")S.tc=String(pf.t);
+  if(pf.term)S.term=String(pf.term).replace(/^\s*الفصل\s*/,"").trim();
+  if(S.tc&&S.tc!=="x"&&T[+S.tc])S.sub=T[+S.tc][1];
+  return found;
+ }catch(e){return false;}
+}
+function loadState(){try{var r=localStorage.getItem(KEY);
+ if(!r){if(importLegacy())saveState();return;}
+ var o=JSON.parse(r);
  if(!o||typeof o!=="object")return;
  if(o.v===3){S=Object.assign(S,o);if(!S.data)S.data={};return;}
  /* ترقية من النسخ السابقة */
