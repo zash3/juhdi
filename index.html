@@ -51,8 +51,22 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
 .bar{height:8px;background:#0f131a;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--accent2);transition:width .3s}
 ol.items{list-style:none;margin:0;padding:0}
-ol.items li{border-bottom:1px solid var(--line)}
+ol.items li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 ol.items li:last-child{border-bottom:0}
+ol.items li.off .rtxt b,ol.items li.off .num,ol.items li.off .state{opacity:.5}
+.pick{flex:0 0 22px;display:flex;align-items:center;justify-content:center;padding:13px 0;cursor:pointer}
+.pick input{appearance:none;-webkit-appearance:none;position:relative;margin:0;width:22px;height:22px;
+  flex:0 0 22px;border-radius:7px;border:1.5px solid var(--line2);background:#0f131a;cursor:pointer}
+.pick input:checked{background:var(--accent);border-color:var(--accent)}
+.pick input:checked::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pickbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.pickbar b{color:var(--txt)}
+.chips{display:flex;gap:6px}
+.chip{font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);background:#0f131a;
+  border:1px solid var(--line);border-radius:99px;padding:5px 11px;cursor:pointer}
+.chip:active{background:#1a202b;color:var(--txt)}
 .row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;
   font-family:inherit;text-align:right;padding:13px 2px;cursor:pointer}
 .row:active{background:#1a202b}
@@ -177,6 +191,14 @@ details.adv[open] summary::before{content:"▾ "}
 
   <section class="card">
     <h2>عناصر التقييم <small>اضغط العنصر لتوثيقه</small></h2>
+    <div class="pickbar">
+      <span>في التقرير: <b id="selN">0</b> من <b id="selT">11</b></span>
+      <span class="chips">
+        <button type="button" class="chip" id="selAll">الكل</button>
+        <button type="button" class="chip" id="selDone">الموثّقة</button>
+        <button type="button" class="chip" id="selNone">لا شيء</button>
+      </span>
+    </div>
     <ol class="items" id="els"></ol>
   </section>
 
@@ -276,6 +298,15 @@ function D(){if(!S.data[rkey()])S.data[rkey()]={};return S.data[rkey()];}
 function Dro(){return S.data[rkey()]||{};}  /* قراءة فقط */
 function recOf(i){var d=D();if(!d[i])d[i]={inds:[],goals:"",ex:"",imp:"",evs:[],evo:"",rate:0,ph:[]};
  if(!Array.isArray(d[i].ph))d[i].ph=[];return d[i];}
+/* ---- اختيار العناصر التي تُدرَج في التقرير (افتراضيًا الكل) ---- */
+function selMap(){return (S.sel&&S.sel[rkey()])||null;}
+function isSel(i){var m=selMap();return m?!!m[i]:true;}
+function setSel(i,v){if(!S.sel)S.sel={};var k=rkey(),m=S.sel[k];
+ if(!m){m={};EL.forEach(function(e,j){m[j]=true;});S.sel[k]=m;}
+ m[i]=!!v;}
+function setSelAll(fn){if(!S.sel)S.sel={};var m={},d=Dro();
+ EL.forEach(function(e,j){m[j]=!!fn(j,d[j]);});S.sel[rkey()]=m;}
+function selList(){var o=[];EL.forEach(function(e,i){if(isSel(i))o.push(i);});return o;}
 function filled(d){return !!(d&&((d.goals||"").trim()||(d.ex||"").trim()||(d.imp||"").trim()||
  (d.evs&&d.evs.length)||(d.inds&&d.inds.length)||(d.ph&&d.ph.length)));}
 
@@ -391,17 +422,31 @@ function drawItems(){
   var r=d[i],ok=filled(r);if(ok)n++;
   if(r&&r.rate){sw+=e.w;sr+=e.w*r.rate;}
   var sub="الوزن "+e.w+"%"+(r&&r.rate?" · تقييمك "+r.rate+"/5":"");
-  var li=document.createElement("li");
+  var on=isSel(i);
+  var li=document.createElement("li");if(!on)li.className="off";
+  var lb=document.createElement("label");lb.className="pick";
+  lb.setAttribute("aria-label","إدراج العنصر "+(i+1)+" في التقرير");
+  var cb=document.createElement("input");cb.type="checkbox";cb.checked=on;
+  cb.addEventListener("change",function(){setSel(i,cb.checked);saveState(true);drawItems();});
+  lb.appendChild(cb);li.appendChild(lb);
   var b=document.createElement("button");b.type="button";b.className="row"+(ok?" done":"");
   b.innerHTML='<span class="num">'+(i+1)+'</span><span class="rtxt"><b>'+esc(e.n)+
    '</b><span>'+esc(sub)+'</span></span><span class="state">'+(ok?'موثّق':'لم يبدأ')+'</span>';
   b.addEventListener("click",function(){openEl(i);});
   li.appendChild(b);ol.appendChild(li);});
+ $("selN").textContent=selList().length;$("selT").textContent=EL.length;
  $("totN").textContent=EL.length;$("doneN").textContent=n;
  $("pb").style.width=(n/EL.length*100)+"%";
  $("sc").textContent=sw?((sr/sw).toFixed(2)+" / 5.00"):"—";
  var np=Object.keys(PH).length,by=0;for(var k in PH)by+=PH[k].length*0.75;
  $("storeNote").textContent=np?("الصور المحفوظة: "+np+" صورة (نحو "+(by>1048576?(Math.round(by/104857.6)/10+" م.ب"):(Math.round(by/1024)+" ك.ب"))+")."):"";
+}
+function bindPick(){
+ function act(fn){return function(){if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return;}
+  setSelAll(fn);saveState(true);drawItems();};}
+ $("selAll").addEventListener("click",act(function(){return true;}));
+ $("selNone").addEventListener("click",act(function(){return false;}));
+ $("selDone").addEventListener("click",act(function(j,r){return filled(r);}));
 }
 function drawResume(){
  var r=$("resume");
@@ -549,7 +594,9 @@ $("btnNext").addEventListener("click",function(){
 function docHTML(){
  var d=ready()?Dro():{},n=0,sw=0,sr=0,logo="";
  try{logo=document.querySelector("img.mark").src;}catch(e){}
- EL.forEach(function(e,i){if(filled(d[i]))n++;if(d[i]&&d[i].rate){sw+=e.w;sr+=e.w*d[i].rate;}});
+ var sel=selList(),part=sel.length<EL.length;
+ sel.forEach(function(i){var e=EL[i];
+  if(filled(d[i]))n++;if(d[i]&&d[i].rate){sw+=e.w;sr+=e.w*d[i].rate;}});
  var h=[];
  h.push('<div class="dh"><table class="plain"><tr>'+
   (logo?'<td style="border:0;width:86px;padding:0"><img src="'+logo+'" style="width:78px"></td>':'')+
@@ -559,10 +606,14 @@ function docHTML(){
   '<tr><th>الفصل</th><td>'+esc(S.term||"—")+'</td><th>الفصل الدراسي</th><td>'+esc(S.sem||"—")+'</td></tr>'+
   '<tr><th>العام الدراسي</th><td>'+esc(S.year||"—")+'</td><th>تاريخ التقرير</th><td>'+
   esc(new Date().toLocaleDateString("ar-SA-u-ca-gregory"))+'</td></tr>'+
-  '<tr><th>العناصر الموثّقة</th><td>'+n+' من '+EL.length+'</td><th>التقييم الذاتي</th><td>'+
+  '<tr><th>العناصر الموثّقة</th><td>'+n+' من '+sel.length+
+  (part?' <span style="color:#777">(من أصل '+EL.length+')</span>':'')+
+  '</td><th>التقييم الذاتي</th><td>'+
   (sw?((sr/sw).toFixed(2)+" / 5.00"):"—")+'</td></tr></table>');
- EL.forEach(function(e,i){
-  var r=d[i];
+ if(part)h.push('<p class="b" style="color:#555;margin-bottom:10px">'+
+  'تقرير جزئي يشمل '+sel.length+' من '+EL.length+' عنصرًا، بأرقامها في النموذج المعتمد.</p>');
+ sel.forEach(function(i){
+  var e=EL[i],r=d[i];
   h.push('<h2 class="sec">'+(i+1)+'. '+esc(e.n)+' (الوزن '+e.w+'%)</h2>');
   if(!filled(r)){h.push('<p class="b" style="color:#777">لم يُوثّق.</p>');return;}
   function ul(t,l){if(!l||!l.length)return "";
@@ -600,10 +651,13 @@ function paperCSS(){return "body{font-family:'Tajawal','Arial';direction:rtl;col
 function latin(x){var ar="٠١٢٣٤٥٦٧٨٩",o="";String(x||"").split("").forEach(function(c){
   var k=ar.indexOf(c);o+=(k>-1?String(k):(/[0-9A-Za-z]/.test(c)?c:"-"));});
  return o.replace(/-+/g,"-").replace(/^-|-$/g,"");}
-function fileBase(){var c=latin(S.term);
- return "Juhdi-Report"+(c?"-"+c:"")+"-"+new Date().toISOString().slice(0,10);}
-function guardReady(){if(ready())return true;
- toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return false;}
+function fileBase(){var c=latin(S.term),n=selList().length;
+ return "Juhdi-Report"+(c?"-"+c:"")+(n<EL.length?"-Selected-"+n:"")+
+  "-"+new Date().toISOString().slice(0,10);}
+function guardReady(){
+ if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return false;}
+ if(!selList().length){toast("حدّد عنصرًا واحدًا على الأقل لإدراجه في التقرير");return false;}
+ return true;}
 function renderPaper(){$("paper").innerHTML=docHTML();fitPaper();}
 function fitPaper(){var p=$("paper"),w=p.parentElement.clientWidth,s=Math.min(1,w/794);
  if(window.CSS&&CSS.supports&&CSS.supports("zoom","0.5"))p.style.zoom=s;
@@ -741,7 +795,7 @@ $("btnReset").addEventListener("click",function(){var b=$("btnReset");
 
 /* ===================== الربط ===================== */
 function openPreview(){
- if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return;}
+ if(!guardReady())return;
  renderPaper();$("psheet").classList.add("open");window.scrollTo(0,0);setTimeout(fitPaper,120);}
 $("btnPreview").addEventListener("click",openPreview);
 $("btnPreview2").addEventListener("click",openPreview);
@@ -756,7 +810,7 @@ window.addEventListener("pagehide",flushNow);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushNow();});
 
 (function(){
- loadState();buildTop();drawAll();
+ loadState();buildTop();bindPick();drawAll();
  if(S.updated)$("savedTag").textContent="آخر تعديل "+ago(S.updated);
  idbOpen().then(function(db){IDB=db;return IDB?idbAll():null;}).then(function(m){
   if(m&&Object.keys(m).length){for(var k in m)if(!PH[k])PH[k]=m[k];}
