@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>جهدي — منصة توثيق الأداء الوظيفي للمعلم</title>
-<meta name="claude:search" content="منصة جهدي لتوثيق الأداء الوظيفي لمعلمي متوسطة سدرة الرابعة بنين. يختار المعلم اسمه وفصله ثم يوثّق أحد عشر عنصر تقييم: المؤشرات والأهداف وما نفّذه والأثر والشواهد وصورها وتقييمه الذاتي من خمس درجات، مع حفظ تلقائي على الجهاز وإمكانية التعديل لاحقًا. يصدَّر التقرير ملف Word أو PDF منسقًا بحجم A4 أو يُطبع. واجهة عربية داكنة مهيأة لهواتف الأندرويد والآيفون.">
+<meta name="description" content="منصة جهدي لتوثيق الأداء الوظيفي لمعلمي متوسطة سدرة الرابعة بنين. يختار المعلم اسمه وفصله ثم يوثّق أحد عشر عنصر تقييم: المؤشرات والأهداف وما نفّذه والأثر والشواهد وصورها وتقييمه الذاتي من خمس درجات، مع حفظ تلقائي على الجهاز وإمكانية التعديل لاحقًا. يصدَّر التقرير ملف Word أو PDF منسقًا بحجم A4 أو يُطبع. واجهة عربية داكنة مهيأة لهواتف الأندرويد والآيفون.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@ button{touch-action:manipulation}
 .mark{width:72px;height:auto;flex:0 0 72px;border-radius:10px;background:#fff;padding:4px;display:block}
 .hdr h1{margin:0;font-size:22px;font-weight:800}
 .hdr p{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:500}
-main{padding:14px;max-width:780px;margin:0 auto}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:780px;margin:0 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
 .card>h2{margin:0 0 14px;font-size:16px;font-weight:700;color:#cfd8e6;padding-bottom:10px;border-bottom:1px solid var(--line);
   display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -105,7 +105,7 @@ ol.items li.off .rtxt b,ol.items li.off .num,ol.items li.off .state{opacity:.5}
   border-radius:10px;padding:11px 12px;margin-bottom:7px;cursor:pointer;font-size:14.5px;line-height:1.6}
 .chk input{margin:4px 0 0;width:19px;height:19px;flex:0 0 19px;accent-color:var(--accent2)}
 .chk.on{border-color:var(--accent2);background:#13202f}
-.aibtn{background:#1a2740;border:1px solid #2f4a74;color:#b9cdea;border-radius:9px;padding:7px 11px;
+.minibtn{background:#1a2740;border:1px solid #2f4a74;color:#b9cdea;border-radius:9px;padding:7px 11px;
   font-size:12.5px;font-family:inherit;cursor:pointer;font-weight:700;white-space:nowrap}
 .lblrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .lblrow label{margin:0}
@@ -192,7 +192,7 @@ details.adv[open] summary::before{content:"▾ "}
   <section class="card">
     <h2>عناصر التقييم <small>اضغط العنصر لتوثيقه</small></h2>
     <div class="pickbar">
-      <span>في التقرير: <b id="selN">0</b> من <b id="selT">11</b></span>
+      <span>في التقرير: <b id="selN">1</b> من <b id="selT">11</b></span>
       <span class="chips">
         <button type="button" class="chip" id="selAll">الكل</button>
         <button type="button" class="chip" id="selDone">الموثّقة</button>
@@ -204,12 +204,12 @@ details.adv[open] summary::before{content:"▾ "}
 
   <section class="card">
     <h2>التقرير</h2>
+    <p class="note" id="repScope" style="margin-top:0"></p>
     <button class="btn" id="btnPreview">معاينة تقرير الأداء</button>
     <button class="btn sec" id="btnWord">تنزيل ملف Word</button>
     <button class="btn sec" id="btnPdf">تنزيل ملف PDF</button>
-    <button class="btn sec" id="btnPrint" hidden>طباعة / حفظ PDF من المتصفح</button>
+    <button class="btn sec" id="btnPrint">طباعة / حفظ PDF من المتصفح</button>
     <button class="btn ghost" id="btnCopy">نسخ التقرير للصقه في Word</button>
-    <p class="note" id="dlNote" hidden>التنزيل المباشر غير متاح في هذا العرض. استخدم «نسخ التقرير» ثم الصقه في Word واحفظه بصيغة PDF.</p>
   </section>
 
   <section class="card">
@@ -245,7 +245,7 @@ details.adv[open] summary::before{content:"▾ "}
     <div style="margin-top:12px">
       <button class="btn" id="btnWord2">تنزيل ملف Word</button>
       <button class="btn sec" id="btnPdf2">تنزيل ملف PDF</button>
-      <button class="btn sec" id="btnPrint2" hidden>طباعة / حفظ PDF</button>
+      <button class="btn sec" id="btnPrint2">طباعة / حفظ PDF</button>
       <button class="btn ghost" id="btnCopy2">نسخ للصقه في Word</button>
     </div>
   </div>
@@ -273,14 +273,10 @@ const EL=[
 
 
 var RATE=['','غير مرضٍ','بحاجة إلى تطوير','وافق التوقعات','تخطى التوقعات','مثالي'];
-var ASK={goals:'اقترح ٣ أهداف إجرائية قابلة للقياس (SMART) يحققها المعلم في هذا الفصل لهذا العنصر، كل هدف في سطر يبدأ بـ «-».',
- ex:'اقترح ٥ أمثلة تطبيقية واقعية ومحددة تناسب معلم هذه المادة يمكنه تنفيذها وتوثيقها هذا الفصل، كل مثال في سطر يبدأ بـ «-».',
- imp:'اقترح صياغة موجزة من ٣ أسطر لأثر هذا العنصر على الطلاب والمدرسة وطريقة قياس هذا الأثر (مثل مقارنة قبلية وبعدية)، كل سطر يبدأ بـ «-».'};
-
 /* ===================== الحالة والتخزين ===================== */
 var KEY="juhdi_sedrah4_v1", PHKEY="juhdi_sedrah4_photos", DBN="juhdi_sedrah4";
 var S={v:3,tc:"",tcm:"",sub:"",term:"",sem:"الفصل الدراسي الأول",year:"",data:{},updated:0};
-var PH={}, IDB=null, cur=null, DL=null, SAMPLE=null;
+var PH={}, IDB=null, cur=null;
 
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -300,9 +296,9 @@ function recOf(i){var d=D();if(!d[i])d[i]={inds:[],goals:"",ex:"",imp:"",evs:[],
  if(!Array.isArray(d[i].ph))d[i].ph=[];return d[i];}
 /* ---- اختيار العناصر التي تُدرَج في التقرير (افتراضيًا الكل) ---- */
 function selMap(){return (S.sel&&S.sel[rkey()])||null;}
-function isSel(i){var m=selMap();return m?!!m[i]:true;}
+function isSel(i){var m=selMap();return m?!!m[i]:(i===0);}
 function setSel(i,v){if(!S.sel)S.sel={};var k=rkey(),m=S.sel[k];
- if(!m){m={};EL.forEach(function(e,j){m[j]=true;});S.sel[k]=m;}
+ if(!m){m={};EL.forEach(function(e,j){m[j]=isSel(j);});S.sel[k]=m;}
  m[i]=!!v;}
 function setSelAll(fn){if(!S.sel)S.sel={};var m={},d=Dro();
  EL.forEach(function(e,j){m[j]=!!fn(j,d[j]);});S.sel[rkey()]=m;}
@@ -434,7 +430,12 @@ function drawItems(){
    '</b><span>'+esc(sub)+'</span></span><span class="state">'+(ok?'موثّق':'لم يبدأ')+'</span>';
   b.addEventListener("click",function(){openEl(i);});
   li.appendChild(b);ol.appendChild(li);});
- $("selN").textContent=selList().length;$("selT").textContent=EL.length;
+ var sl=selList();
+ $("selN").textContent=sl.length;$("selT").textContent=EL.length;
+ $("repScope").textContent=!sl.length?"لم تحدّد أي عنصر بعد.":
+  (sl.length===1?("سيُصدَّر عنصر واحد: "+EL[sl[0]].n):
+   (sl.length===2?"سيُصدَّر عنصران محددان.":
+    ("سيُصدَّر "+sl.length+(sl.length<11?" عناصر محددة.":" عنصرًا محددًا."))));
  $("totN").textContent=EL.length;$("doneN").textContent=n;
  $("pb").style.width=(n/EL.length*100)+"%";
  $("sc").textContent=sw?((sr/sw).toFixed(2)+" / 5.00"):"—";
@@ -462,9 +463,10 @@ function drawResume(){
 /* ===================== ورقة العنصر ===================== */
 function openEl(i){
  if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return;}
+ /* في وضع العنصر الواحد ينتقل التحديد إلى العنصر الذي تفتحه */
+ if(selList().length<=1&&!isSel(i)){setSelAll(function(j){return j===i;});saveState();}
  cur=i;var e=EL[i],d=recOf(i);
  $("sheetTitle").textContent=(i+1)+". "+e.n+" — الوزن "+e.w+"%";
- var ai=!!SAMPLE;
  var h='<div class="card">';
  h+='<div class="step"><i>1</i>المؤشرات التي ستركز عليها</div>';
  e.ind.forEach(function(x,k){
@@ -472,14 +474,14 @@ function openEl(i){
    ((d.inds||[]).indexOf(x)>-1?' checked':'')+'><span>'+esc(x)+'</span></label>';});
  h+='</div><div class="card">';
  h+='<div class="step"><i>2</i>الأهداف</div>'+
-  (ai?'<div class="lblrow"><label>اكتب أهدافك من هذا العنصر</label><button type="button" class="aibtn" data-k="goals">✨ اقترح أهدافًا</button></div>':'<label>اكتب أهدافك من هذا العنصر</label>')+
+  '<label>اكتب أهدافك من هذا العنصر</label>'+
   '<textarea id="f-goals" placeholder="- ...">'+esc(d.goals||"")+'</textarea>';
  h+='<div class="step" style="margin-top:16px"><i>3</i>ما نفّذته (الأمثلة التطبيقية)</div>'+
   '<div class="lblrow"><label>اكتب ما قمت به فعليًا</label>'+
-  (ai?'<button type="button" class="aibtn" data-k="ex">✨ اقترح أمثلة</button>':'<button type="button" class="aibtn" id="insInd">إدراج المؤشرات المحددة</button>')+'</div>'+
+  '<button type="button" class="minibtn" id="insInd">إدراج المؤشرات المحددة</button></div>'+
   '<textarea id="f-ex" placeholder="- ...">'+esc(d.ex||"")+'</textarea>';
  h+='<div class="step" style="margin-top:16px"><i>4</i>الأثر وكيف قسته</div>'+
-  (ai?'<div class="lblrow"><label>أثر ما نفّذته على الطلاب</label><button type="button" class="aibtn" data-k="imp">✨ اقترح صياغة</button></div>':'<label>أثر ما نفّذته على الطلاب</label>')+
+  '<label>أثر ما نفّذته على الطلاب</label>'+
   '<textarea id="f-imp" placeholder="- ...">'+esc(d.imp||"")+'</textarea>'+
   '<div class="saved" id="savedMsg"></div></div>';
  h+='<div class="card"><div class="step"><i>5</i>الشواهد التي لديك</div>';
@@ -494,8 +496,14 @@ function openEl(i){
   '<select id="f-rate"><option value="">—</option>';
  [5,4,3,2,1].forEach(function(r){h+='<option value="'+r+'"'+(d.rate==r?' selected':'')+'>'+r+' – '+RATE[r]+'</option>';});
  h+='</select><p class="note">للتأمل المهني فقط، ولا يدخل في الدرجة المعتمدة من مدير المدرسة.</p></div>';
- h+='<button class="btn" id="nextEl">حفظ والانتقال للعنصر التالي</button>'+
-    '<button class="btn ghost" id="closeEl">إغلاق</button>';
+ if(selList().length>1)
+  h+='<button class="btn" id="nextEl">حفظ والانتقال للعنصر التالي</button>';
+ else
+  h+='<button class="btn" id="prevEl">حفظ ومعاينة التقرير</button>'+
+     '<div class="two" style="margin-top:9px">'+
+     '<button class="btn sec" id="pdfEl">تنزيل PDF</button>'+
+     '<button class="btn sec" id="wordEl">تنزيل Word</button></div>';
+ h+='<button class="btn ghost" id="closeEl" style="margin-top:9px">إغلاق</button>';
  $("sheetBody").innerHTML=h;
  bindSheet(i);
  $("sheet").classList.add("open");window.scrollTo(0,0);
@@ -525,13 +533,17 @@ function flash(ok){var m=$("savedMsg");if(!m)return;
   var picked=[].slice.call(document.querySelectorAll(".ci:checked")).map(function(x){return "- "+x.value;});
   if(!picked.length){toast("اختر مؤشرًا واحدًا على الأقل");return;}
   var ta=$("f-ex");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+picked.join("\n");commit(true);});
- [].slice.call(document.querySelectorAll(".aibtn[data-k]")).forEach(function(b){
-  b.addEventListener("click",function(){askAI(b,i,commit);});});
  drawPhotos(i,commit);
  $("f-ph").addEventListener("change",function(ev){addPhotos(ev,i,commit);});
  $("closeEl").addEventListener("click",function(){commit(true);$("sheet").classList.remove("open");drawAll();});
- $("nextEl").addEventListener("click",function(){commit(true);
-  if(i<EL.length-1)openEl(i+1);else{$("sheet").classList.remove("open");drawAll();toast("أكملت جميع العناصر");}});
+ function on(id,fn){var b=$(id);if(b)b.addEventListener("click",function(){commit(true);drawAll();fn();});}
+ on("nextEl",function(){var s=selList(),t=-1;
+  s.forEach(function(j){if(t<0&&j>i)t=j;});
+  if(t>-1)openEl(t);
+  else{$("sheet").classList.remove("open");toast("أكملت العناصر المحددة");}});
+ on("prevEl",openPreview);
+ on("pdfEl",exportPDF);
+ on("wordEl",exportWord);
 }
 $("sheetClose").addEventListener("click",function(){
  var b=$("closeEl");if(b)b.click();else $("sheet").classList.remove("open");});
@@ -570,20 +582,6 @@ function addPhotos(ev,i,commit){
    img.onerror=function(){if(--left===0)drawPhotos(i,commit);};
    img.src=e.target.result;};
   rd.readAsDataURL(f);});
-}
-async function askAI(b,i,commit){
- if(!SAMPLE){toast("الاقتراح الذكي غير متاح هنا");return;}
- var k=b.dataset.k,e=EL[i],ta=$("f-"+k),old=b.textContent;
- var inds=[].slice.call(document.querySelectorAll(".ci:checked")).map(function(x){return x.value;});
- b.disabled=true;b.textContent="جارٍ الاقتراح…";
- var p="أنت مستشار تربوي خبير في تقييم الأداء الوظيفي للمعلمين في المملكة العربية السعودية. "+
-  "المعلم يدرّس مادة «"+(S.sub||"غير محددة")+"» في مدرسة متوسطة للبنين. العنصر: «"+e.n+"». "+
-  "المؤشرات: "+(inds.length?inds:e.ind).join("، ")+"."+
-  (k==="imp"?(" ما نفّذه المعلم: "+($("f-ex").value||"غير مذكور")+"."):"")+"\n"+ASK[k]+
-  "\nاكتب بالعربية الرسمية الواضحة، وخصّص المقترح لمادة المعلم، ولا تختلق أرقامًا أو وقائع لم تُذكر. أعد النص فقط دون مقدمة.";
- try{var r=await SAMPLE(p);ta.value=(r&&r.text?r.text:"").trim();commit(true);}
- catch(x){toast(x&&x.code==="not_granted"?"لم يُمنح إذن الاقتراح الذكي":"تعذّر الاقتراح الآن");}
- b.disabled=false;b.textContent=old;
 }
 $("btnNext").addEventListener("click",function(){
  if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return;}
@@ -656,32 +654,20 @@ function fitPaper(){var p=$("paper"),w=p.parentElement.clientWidth,s=Math.min(1,
  else{p.style.transform="scale("+s+")";p.parentElement.style.height=(p.offsetHeight*s+16)+"px";}}
 window.addEventListener("resize",function(){if($("psheet").classList.contains("open"))fitPaper();});
 
-var STANDALONE=!(window.claude&&window.claude.use);
-var DLP=STANDALONE?Promise.resolve(null):claude.use("downloads").catch(function(){return null;});
-if(STANDALONE){$("dlNote").hidden=true;$("btnPrint").hidden=false;$("btnPrint2").hidden=false;}
-else{DLP.then(function(x){DL=x;$("dlNote").hidden=!!x;});
- claude.use("sample").then(function(s){SAMPLE=s;},function(){});}
-function nativeSave(name,blob){try{var u=URL.createObjectURL(blob),a=document.createElement("a");
+function saveFile(name,blob){try{var u=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=u;a.download=name;document.body.appendChild(a);a.click();
- setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},4000);return true;}catch(e){return false;}}
-async function saveFile(name,blob){
- if(STANDALONE)return nativeSave(name,blob);
- if(!DL)DL=await DLP;
- if(!DL)return false;
- try{await DL.save({filename:name,data:blob});return true;}catch(e){}
- try{await DL.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});return true;}catch(e){}
- try{await DL.save({filename:name,data:await blob.text()});return true;}catch(e){}
- return false;}
+ setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},4000);return true;}
+ catch(e){return false;}}
 function printDoc(){if(!guardReady())return;
  $("printArea").innerHTML=docHTML();
  setTimeout(function(){try{window.print();}catch(e){toast("الطباعة غير متاحة هنا");}},150);}
-async function exportWord(){
+function exportWord(){
  if(!guardReady())return;
  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" '+
   'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>تقرير جهدي</title>'+
   '<style>@page{size:A4;margin:2cm}'+paperCSS()+'</style></head><body dir="rtl" lang="ar">'+docHTML()+'</body></html>';
- var ok=await saveFile(fileBase()+".doc",new Blob(["﻿"+html],{type:"application/msword"}));
- toast(ok?"تم تنزيل ملف Word":"التنزيل غير متاح — استخدم زر النسخ");}
+ var ok=saveFile(fileBase()+".doc",new Blob(["﻿"+html],{type:"application/msword"}));
+ toast(ok?"تم تنزيل ملف Word":"تعذّر التنزيل — استخدم زر النسخ");}
 var PAGE_W=794, PAGE_H=1123, PAD_Y=44, PAD_X=48;   /* A4 بدقة 96 نقطة/بوصة */
 function makeHost(){var h=document.createElement("div");
  h.style.cssText="position:fixed;top:0;right:-99999px;width:"+PAGE_W+"px;background:#fff;z-index:-1";
@@ -711,7 +697,6 @@ function splitPages(host){
 }
 async function exportPDF(){
  if(!guardReady())return;
- if(!STANDALONE){if(!DL)DL=await DLP;if(!DL){toast("التنزيل غير متاح — استخدم زر النسخ");return;}}
  if(typeof html2canvas!=="function"||!window.jspdf){toast("تعذّر تحميل أداة PDF — حدّث الصفحة");return;}
  toast("جارٍ إنشاء ملف PDF…");
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
@@ -736,8 +721,8 @@ async function exportPDF(){
      pdf.addImage(img,"JPEG",0,-pos,pw,ih,undefined,"SLOW");pos+=ph;}
    }
   }
-  var ok=await saveFile(fileBase()+".pdf",pdf.output("blob"));
-  toast(ok?"تم تنزيل ملف PDF":"التنزيل غير متاح — استخدم زر النسخ");
+  var ok=saveFile(fileBase()+".pdf",pdf.output("blob"));
+  toast(ok?"تم تنزيل ملف PDF":"تعذّر التنزيل — استخدم زر النسخ");
  }catch(e){toast("تعذّر إنشاء PDF — استخدم زر النسخ");}
  finally{try{document.body.removeChild(host);}catch(e){}}}
 function plainText(){var t=document.createElement("div");
@@ -762,10 +747,10 @@ function copyPlain(t){
   document.body.removeChild(ta);}}
 
 /* ===================== النسخ الاحتياطي ===================== */
-$("btnBackup").addEventListener("click",async function(){
- var ok=await saveFile("Juhdi-Backup-"+new Date().toISOString().slice(0,10)+".json",
+$("btnBackup").addEventListener("click",function(){
+ var ok=saveFile("Juhdi-Backup-"+new Date().toISOString().slice(0,10)+".json",
   new Blob([JSON.stringify({state:S,photos:PH})],{type:"application/json"}));
- toast(ok?"تم حفظ النسخة الاحتياطية":"التنزيل غير متاح في هذا العرض");});
+ toast(ok?"تم حفظ النسخة الاحتياطية":"تعذّر حفظ الملف");});
 $("btnRestore").addEventListener("click",function(){$("restoreFile").click();});
 $("restoreFile").addEventListener("change",function(e){
  var f=(e.target.files||[])[0];if(!f)return;var rd=new FileReader();
