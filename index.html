@@ -592,11 +592,9 @@ $("btnNext").addEventListener("click",function(){
 
 /* ===================== المستند والتصدير ===================== */
 function docHTML(){
- var d=ready()?Dro():{},n=0,sw=0,sr=0,logo="";
+ var d=ready()?Dro():{},logo="";
  try{logo=document.querySelector("img.mark").src;}catch(e){}
- var sel=selList(),part=sel.length<EL.length;
- sel.forEach(function(i){var e=EL[i];
-  if(filled(d[i]))n++;if(d[i]&&d[i].rate){sw+=e.w;sr+=e.w*d[i].rate;}});
+ var sel=selList();
  var h=[];
  h.push('<div class="dh"><table class="plain"><tr>'+
   (logo?'<td style="border:0;width:86px;padding:0"><img src="'+logo+'" style="width:78px"></td>':'')+
@@ -605,16 +603,10 @@ function docHTML(){
  h.push('<table><tr><th>اسم المعلم</th><td>'+esc(tname()||"—")+'</td><th>المادة</th><td>'+esc(S.sub||"—")+'</td></tr>'+
   '<tr><th>الفصل</th><td>'+esc(S.term||"—")+'</td><th>الفصل الدراسي</th><td>'+esc(S.sem||"—")+'</td></tr>'+
   '<tr><th>العام الدراسي</th><td>'+esc(S.year||"—")+'</td><th>تاريخ التقرير</th><td>'+
-  esc(new Date().toLocaleDateString("ar-SA-u-ca-gregory"))+'</td></tr>'+
-  '<tr><th>العناصر الموثّقة</th><td>'+n+' من '+sel.length+
-  (part?' <span style="color:#777">(من أصل '+EL.length+')</span>':'')+
-  '</td><th>التقييم الذاتي</th><td>'+
-  (sw?((sr/sw).toFixed(2)+" / 5.00"):"—")+'</td></tr></table>');
- if(part)h.push('<p class="b" style="color:#555;margin-bottom:10px">'+
-  'تقرير جزئي يشمل '+sel.length+' من '+EL.length+' عنصرًا، بأرقامها في النموذج المعتمد.</p>');
+  esc(new Date().toLocaleDateString("ar-SA-u-ca-gregory"))+'</td></tr></table>');
  sel.forEach(function(i){
   var e=EL[i],r=d[i];
-  h.push('<h2 class="sec">'+(i+1)+'. '+esc(e.n)+' (الوزن '+e.w+'%)</h2>');
+  h.push('<h2 class="sec">'+esc(e.n)+' (الوزن '+e.w+'%)</h2>');
   if(!filled(r)){h.push('<p class="b" style="color:#777">لم يُوثّق.</p>');return;}
   function ul(t,l){if(!l||!l.length)return "";
    return '<h4>'+t+'</h4><ul>'+l.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
@@ -651,9 +643,9 @@ function paperCSS(){return "body{font-family:'Tajawal','Arial';direction:rtl;col
 function latin(x){var ar="٠١٢٣٤٥٦٧٨٩",o="";String(x||"").split("").forEach(function(c){
   var k=ar.indexOf(c);o+=(k>-1?String(k):(/[0-9A-Za-z]/.test(c)?c:"-"));});
  return o.replace(/-+/g,"-").replace(/^-|-$/g,"");}
-function fileBase(){var c=latin(S.term),n=selList().length;
- return "Juhdi-Report"+(c?"-"+c:"")+(n<EL.length?"-Selected-"+n:"")+
-  "-"+new Date().toISOString().slice(0,10);}
+function fileBase(){var c=latin(S.term),s=selList();
+ var tag=s.length===EL.length?"":(s.length===1?("-E"+(s[0]+1)):("-E"+s.length+"x"));
+ return "Juhdi-Report"+(c?"-"+c:"")+tag+"-"+new Date().toISOString().slice(0,10);}
 function guardReady(){
  if(!ready()){toast("اختر اسمك والفصل أولًا");window.scrollTo(0,0);return false;}
  if(!selList().length){toast("حدّد عنصرًا واحدًا على الأقل لإدراجه في التقرير");return false;}
